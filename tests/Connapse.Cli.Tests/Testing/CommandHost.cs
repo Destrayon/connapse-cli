@@ -148,6 +148,9 @@ public sealed class CommandHost : IDisposable
     public IReadOnlyList<string> Sent =>
         Handler.Requests.Select(r => $"{r.Method} {r.RequestUri!.PathAndQuery}").ToList();
 
+    /// <summary>Removes the stored sign-in, as <c>connapse auth logout</c> does.</summary>
+    public void SignOut() => _services.GetRequiredService<CredentialStore>().Delete();
+
     /// <summary>The credentials the CLI has stored, as a later command would load them.</summary>
     public CliCredentials? StoredCredentials => _services.GetRequiredService<CredentialStore>().Load();
 

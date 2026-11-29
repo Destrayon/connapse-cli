@@ -6,3 +6,5 @@ spec/openapi.json linguist-generated=true
 # Byte for byte, so Kiota's lock-file hash of the spec is the same on every machine.
 spec/openapi.json -text
 src/Connapse.Client/Generated/** text eol=lf
+# The server's project setup instructions, byte for byte, so the git blob hash in spec/project-setup.pin.json matches.
+src/Connapse.Cli/Instructions/project-setup.md -text

@@ -243,6 +243,16 @@ Once it is approved, run the same command again and it deletes, once. The approv
 
 `connapse api DELETE ...` calls the REST route directly and is never held.
 
+### Set up a project for agents
+
+`connapse setup project` prints the steps an agent follows to set Connapse up for the project it is working in: pick the login and set it for the project, choose the CLI or MCP, pick a memory space and containers, record them in `CLAUDE.md`, and add a hook that turns off Claude Code's built-in memory. It is the same text as the server's MCP `project_setup` tool, so an agent on the CLI and one on MCP follow the same steps. Tell the agent to run it and follow it:
+
+```
+connapse setup project
+```
+
+The CLI asks the signed-in server for the text. When the server is older and doesn't have it, can't be reached, or no one is signed in yet, the CLI prints the copy it bundles (the server's file at the commit in `spec/project-setup.pin.json`) and says why on stderr.
+
 ### Agents in Claude Code auto mode
 
 Claude Code's auto mode classifier doesn't know your Connapse server, so it can take a container create or an upload by an agent for a change to shared infrastructure and deny it, especially when another agent handed over the task. `connapse setup claude-code` prints auto mode settings that describe the signed-in server as your own service and `connapse` as your own CLI:
@@ -255,6 +265,7 @@ Merge the printed `autoMode` block into `~/.claude/settings.json`; Claude Code i
 
 | Command | Description |
 |---|---|
+| `connapse setup project` | Print the steps an agent follows to set Connapse up for a project. |
 | `connapse setup claude-code` | Print Claude Code auto mode settings for the signed-in server. |
 
 ### Housekeeping

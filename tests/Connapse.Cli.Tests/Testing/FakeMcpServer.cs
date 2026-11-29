@@ -16,6 +16,12 @@ public sealed class FakeMcpServer
     /// <summary>The text the tool answers with, from its name and arguments.</summary>
     public Func<string, JsonObject, string> ToolText { get; set; } = (_, _) => "";
 
+    /// <summary>
+    /// A JSON-RPC error message for a tool call, from the tool's name, or null to answer it with <see cref="ToolText"/>;
+    /// the MCP SDK refuses a tool the server doesn't have this way.
+    /// </summary>
+    public Func<string, string?> ToolError { get; set; } = _ => null;
+
     /// <summary>Answer as an event stream instead of a JSON body.</summary>
     public bool EventStream { get; set; }
 
@@ -59,6 +65,16 @@ public sealed class FakeMcpServer
                 string tool = message["params"]!["name"]!.GetValue<string>();
                 var args = message["params"]!["arguments"]!.AsObject();
                 Calls.Add((tool, (JsonObject)args.DeepClone()));
+                if (ToolError(tool) is { } error)
+                {
+                    string refusal = new JsonObject
+                    {
+                        ["jsonrpc"] = "2.0",
+                        ["id"] = id!.Value,
+                        ["error"] = new JsonObject { ["code"] = -32602, ["message"] = error },
+                    }.ToJsonString();
+                    return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(refusal, Encoding.UTF8, "application/json") };
+                }
                 return Reply(id!.Value, new JsonObject
                 {
                     ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = ToolText(tool, args) }),

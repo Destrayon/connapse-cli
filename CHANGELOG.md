@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### New commands
+
+- **Project setup** (CC-19): `connapse setup project` prints the steps an agent follows to set Connapse up for a project, the same text as the server's MCP `project_setup` tool. A server without that tool gets the copy bundled with the CLI, and stderr says so.
+
 ### Fixed
 
 - **Git Bash path refusal names your own path** (CC-17): when Git Bash rewrites a folder such as `/code`, `upload --destination`, `files list --path`, `search --path` and `connapse api` now say "Git Bash rewrote '/code' into 'C:/Program Files/Git/code'" instead of always using `/notes` as the example.
