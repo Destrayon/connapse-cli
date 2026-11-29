@@ -15,12 +15,15 @@ public sealed class MockHttpMessageHandler : HttpMessageHandler
     public Func<HttpRequestMessage, HttpResponseMessage> Responder { get; set; } =
         _ => new HttpResponseMessage(HttpStatusCode.OK);
 
+    /// <summary>Returns a task in place of <see cref="Responder"/>'s answer when set, such as one that never ends.</summary>
+    public Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>?>? Stall { get; set; }
+
     protected override Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
         Requests.Add(request);
-        return Task.FromResult(Responder(request));
+        return Stall?.Invoke(request, cancellationToken) ?? Task.FromResult(Responder(request));
     }
 
     public static HttpResponseMessage Json(HttpStatusCode status, string json)

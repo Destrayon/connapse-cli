@@ -51,6 +51,25 @@ public sealed class SetupCommandTests : IDisposable
     }
 
     [Fact]
+    public async Task Project_WhenClosingTheMcpSessionStalls_StillPrintsTheServersInstructionsPromptly()
+    {
+        var mcp = new FakeMcpServer { ToolText = (_, _) => "From the server.\n" };
+        _host.Respond(mcp.Respond);
+        _host.Handler.Stall = (request, ct) => request.Method == HttpMethod.Delete
+            ? Task.Delay(Timeout.Infinite, ct).ContinueWith(_ => new HttpResponseMessage(HttpStatusCode.OK), CancellationToken.None)
+                .ContinueWith(t => ct.IsCancellationRequested ? throw new TaskCanceledException() : t.Result, CancellationToken.None)
+            : null;
+
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var result = await _host.RunAsync("setup", "project");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal("From the server.\n", result.Output);
+        Assert.Contains("DELETE /mcp", _host.Sent);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30), $"took {clock.Elapsed}");
+    }
+
+    [Fact]
     public async Task Project_OnAServerWithoutTheTool_PrintsTheBundledInstructionsAndSaysWhy()
     {
         var mcp = new FakeMcpServer
