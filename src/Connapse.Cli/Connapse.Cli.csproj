@@ -14,6 +14,11 @@
     <ProjectReference Include="..\Connapse.Client\Connapse.Client.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Connapse's project setup instructions (CON-363), for a server that doesn't serve them; spec/project-setup.pin.json says which commit. -->
+    <EmbeddedResource Include="Instructions\project-setup.md" LogicalName="Connapse.Cli.Instructions.project-setup.md" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>

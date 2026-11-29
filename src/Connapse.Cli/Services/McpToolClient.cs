@@ -121,16 +121,20 @@ public sealed partial class McpToolClient(ApiClient api)
         }
     }
 
+    // Closing only tidies up, so a server that stalls on it mustn't hold the command for the client's ten minutes (CC-19).
+    private static readonly TimeSpan CloseTimeout = TimeSpan.FromSeconds(5);
+
     private async Task CloseAsync(string session, string version)
     {
         try
         {
+            using var timeout = new CancellationTokenSource(CloseTimeout);
             using var holder = new HttpRequestMessage();
             holder.Headers.TryAddWithoutValidation(SessionHeader, session);
             holder.Headers.TryAddWithoutValidation(VersionHeader, version);
-            using var _ = await api.SendRawAsync(HttpMethod.Delete, Path, null, CancellationToken.None, holder.Headers);
+            using var _ = await api.SendRawAsync(HttpMethod.Delete, Path, null, timeout.Token, holder.Headers);
         }
-        catch (Exception ex) when (ex is CliUserError or HttpRequestException)
+        catch (Exception ex) when (ex is CliUserError or HttpRequestException or OperationCanceledException)
         {
             // The session ends on its own; failing to close it changes nothing about the call.
         }

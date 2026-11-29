@@ -36,6 +36,23 @@ jobs:
             exit 1
           fi
 
+      # The bundled project setup instructions must be the server's file at the pinned commit (CC-19), so
+      # `connapse setup project` and the MCP project_setup tool say the same thing.
+      - name: Bundled project setup instructions match the pinned server file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo=$(jq -r .repository spec/project-setup.pin.json)
+          commit=$(jq -r .commit spec/project-setup.pin.json)
+          path=$(jq -r .path spec/project-setup.pin.json)
+          blob=$(jq -r .blob spec/project-setup.pin.json)
+          server=$(gh api "repos/$repo/contents/$path?ref=$commit" --jq .sha)
+          local=$(git hash-object src/Connapse.Cli/Instructions/project-setup.md)
+          if [ "$server" != "$blob" ] || [ "$local" != "$blob" ]; then
+            echo "::error::src/Connapse.Cli/Instructions/project-setup.md ($local) and the pin ($blob) must both be $repo's $path at $commit ($server). Copy that file and update the pin's blob."
+            exit 1
+          fi
+
       - name: Restore dependencies
         run: dotnet restore Connapse.Cli.slnx
 
