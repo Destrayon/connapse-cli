@@ -16,3 +16,4 @@ the two differ.
 - Phase 1: bundled `src/Connapse.Cli/Instructions/project-setup.md` (git blob 54b97534, same as Connapse dabe151), `spec/project-setup.pin.json`, `-text` in `.gitattributes`, CI step comparing the pin to Connapse's repository via `gh api`. Verified the `gh api` call returns the pinned blob.
 - Phase 2: `connapse setup project` in `SetupCommand.cs`; calls MCP `project_setup`, falls back on unknown tool, 403, timeout, other errors, or no sign-in. Builds.
 - Phase 3: 6 new tests in `SetupCommandTests.cs` (server text, unknown tool, 403, 500, signed out, embedded copy matches pin); `FakeMcpServer.ToolError`, `CommandHost.SignOut`; README and CHANGELOG. Full suite: 370 passed, 2 skipped. Next: open the PR.
+- Phase 4: PR #32 open. Codex (gpt-6.1-sol) found that closing the MCP session ignored the timeout; `McpToolClient.CloseAsync` now gives up after 5 s, with a stalled-DELETE test. 371 passed; CI green. Next: wait for review or merge.
